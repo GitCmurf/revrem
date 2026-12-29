@@ -3,8 +3,8 @@ document_id: REVREM-LEDGER-003
 type: LEDGER
 title: Behaviour ledger for the cli.py re-engineering (REVREM-TASK-003)
 status: Approved
-version: '1.18'
-last_updated: '2026-10-09'
+version: '1.19'
+last_updated: '2026-12-29'
 owner: GitCmurf
 docops_version: '2.0'
 area: planning
@@ -58,12 +58,15 @@ There is no silent third option.
 
 ### 2026-10-09 — Stabilize report fixtures across release versions (PR #53)
 
-- **Contract:** human, test-fixture correction only.
+- **Contract:** human, report footer and test fixtures.
 - **What changed:** six historical report goldens use a fixed renderer version
   in their tests. A separate assertion checks the actual current-version footer.
 - **Evidence:** the 0.6.0rc1 bump changed only the six version footers; the report
   suite passes with presentation fixtures and runtime version checked separately.
-- **schema_version impact:** none; runtime report output is unchanged.
+- **Before / After:** the rendered HTML footer changes from `RevRem 0.5.0`
+  to `RevRem 0.6.0` with the package version. Only historical fixtures retain
+  the earlier version. The separate footer test checks the installed version.
+- **schema_version impact:** none. The change affects presentation only.
 
 ### 2026-10-09 — Reset checks when remediation retries (PR #52)
 

@@ -4,6 +4,7 @@ import os
 import re
 import stat
 import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
@@ -136,6 +137,46 @@ def test_release_workflow_uses_trusted_publishing_and_dry_run():
     assert "github.event_name == 'push' && contains(github.ref_name, 'rc')" in workflow
     assert "github.event_name == 'push' && !contains(github.ref_name, 'rc')" in workflow
     assert "if: github.event_name == 'push'" in workflow
+    assert "prerelease: ${{ contains(github.ref_name, 'rc') }}" in workflow
+    assert "make_latest: ${{ contains(github.ref_name, 'rc') && 'false' || 'legacy' }}" in workflow
+    assert workflow.index("python scripts/ci/release_notes.py") < workflow.index("Publish to PyPI")
+
+
+def test_release_notes_require_dated_stable_entry_but_allow_rc(tmp_path):
+    def extract(tag):
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts/ci/release_notes.py")],
+            cwd=tmp_path,
+            env={**os.environ, "GITHUB_REF_NAME": tag},
+            text=True,
+            capture_output=True,
+        )
+
+    log = tmp_path / "CHANGELOG.md"
+    output = tmp_path / "release-notes.md"
+    for invalid in (
+        "",
+        "## [1.2.3]\nChanges.",
+        "## [1.2.3] - 2026-02-30\nChanges.",
+        "## [1.2.3] - 2026-01-01",
+    ):
+        log.write_text(f"## [Unreleased]\n\nPending changes.\n\n{invalid}\n", encoding="utf-8")
+        result = extract("v1.2.3")
+        assert result.returncode != 0
+        assert "CHANGELOG.md" in result.stderr
+        assert not output.exists()
+
+    assert extract("v1.2.3-rc1").returncode == 0
+    assert output.read_text(encoding="utf-8") == "Release v1.2.3-rc1.\n"
+    entry = "## [1.2.3] - 2026-01-01\n\nRelease changes."
+    log.write_text(
+        f"## [Unreleased]\n\nLater.\n\n{entry}\n\n## [1.2.3rc1]\n\nCandidate.\n",
+        encoding="utf-8",
+    )
+    assert extract("v1.2.3").returncode == 0
+    assert output.read_text(encoding="utf-8") == entry + "\n"
+    assert extract("v1.2.3-rc1").returncode == 0
+    assert output.read_text(encoding="utf-8") == "## [1.2.3rc1]\n\nCandidate.\n"
 
 
 def test_release_runbook_documents_rollback_and_provenance():

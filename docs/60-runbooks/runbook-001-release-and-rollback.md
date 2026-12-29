@@ -3,8 +3,8 @@ document_id: REVREM-RUNBOOK-001
 type: RUNBOOK
 title: Release And Rollback
 status: Approved
-version: '0.3'
-last_updated: '2026-10-09'
+version: '0.4'
+last_updated: '2026-12-29'
 owner: GitCmurf
 docops_version: '2.0'
 area: release
@@ -42,7 +42,8 @@ access.
 
 3. Confirm `pyproject.toml` and `src/code_review_loop/__init__.py` have the
    same version.
-4. Confirm `CHANGELOG.md` has a release note for the target version.
+4. Keep pending changes under `## [Unreleased]` through candidate testing.
+   A candidate without its own notes uses a short release label.
 5. Confirm the project page and README render cleanly on GitHub.
 
 ## One-Time Trusted Publishing Setup
@@ -139,8 +140,14 @@ an unpushed local branch:
 
 ## Final PyPI Release
 
-1. Confirm the RC checks are acceptable.
-2. Tag the final version:
+1. Confirm the RC checks are acceptable. Move the changes being released from
+   `## [Unreleased]` to a heading such as `## [0.6.0] - YYYY-MM-DD`, using the
+   actual version and release date. Leave a fresh Unreleased heading above it.
+   Merge the dated notes before tagging. A stable tag with missing, empty or
+   undated notes stops before publication.
+2. Tag the final version. GitHub determines Latest from the stable versions
+   and release dates (`make_latest: legacy`). Check the Latest link after a
+   rerun of an older tag. Candidates always use `make_latest: false`.
 
    ```bash
    git tag v0.3.0

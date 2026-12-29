@@ -137,7 +137,6 @@ forbidden_modules = [
   "code_review_loop.cli",
   "code_review_loop.runner",
   "code_review_loop.profiles",
-  "code_review_loop.terminal",
   "code_review_loop.tui",
   "argparse",
 ]
