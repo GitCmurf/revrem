@@ -167,9 +167,15 @@ target version in every tag, package pin and changelog heading before use.
 4. Confirm the package appears on PyPI.
    If PyPI accepted the files but GitHub publication failed, a full rerun
    can stop at the duplicate upload. Verify the original tag and published
-   file hashes against the signed artifacts from that run. Recover the
-   GitHub release from those verified artifacts and the tagged notes, then
-   check the Latest link. Stop if the hashes differ or evidence is missing.
+   file hashes against the signed artifacts from that run. Stop if the
+   hashes differ or evidence is missing. To recover the GitHub release:
+
+   - Use the original tag, tagged notes and verified `release-artifacts`.
+     Preserve every `*.sigstore.json` bundle and attach an identical
+     `*.sigstore` copy alongside it, as the workflow does during staging.
+   - For a historical stable tag, explicitly set `make_latest` to `false`
+     before publishing. For the newest stable version, use `legacy`.
+     Verify the Latest link still targets the newest stable version.
 5. Confirm the GitHub Release contains the artifacts, `SHA256SUMS`, SBOM, and
    signing/provenance outputs.
 6. Install from PyPI in a clean environment:

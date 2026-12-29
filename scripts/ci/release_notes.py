@@ -18,14 +18,17 @@ def release_notes(tag: str, changelog: str) -> str:
 
     dated = re.fullmatch(rf"## \[{re.escape(version)}\] - " r"(\d{4}-\d{2}-\d{2})", heading)
     if not dated or not body.strip():
-        raise SystemExit(f"CHANGELOG.md needs dated, nonempty release notes for {tag}")
+        raise ValueError(f"CHANGELOG.md needs dated, nonempty release notes for {tag}")
     try:
         date.fromisoformat(dated[1])
     except ValueError as exc:
-        raise SystemExit(f"Invalid date in CHANGELOG.md for {tag}") from exc
+        raise ValueError(f"Invalid date in CHANGELOG.md for {tag}") from exc
     return notes
 
 
 if __name__ == "__main__":
-    notes = release_notes(os.environ["GITHUB_REF_NAME"], Path("CHANGELOG.md").read_text("utf-8"))
+    try:
+        notes = release_notes(os.environ["GITHUB_REF_NAME"], Path("CHANGELOG.md").read_text("utf-8"))
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     Path("release-notes.md").write_text(notes + "\n", encoding="utf-8")

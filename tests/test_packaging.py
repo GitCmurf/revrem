@@ -197,7 +197,11 @@ def test_release_runbook_documents_rollback_and_provenance():
         assert "hotfix" in text.lower()
 
     version = re.search(r"^version: '([^']+)'$", runbook, re.MULTILINE)
-    assert version and f"| {version[1]} |" in runbook.split("## Version History")[-1]
+    assert version
+    _, heading, history = runbook.partition("\n## Version History\n")
+    assert heading, "Missing runbook version history"
+    rows = history.partition("\n## ")[0].splitlines()
+    assert any(row.startswith(f"| {version[1]} |") for row in rows)
 
 
 def test_release_runbook_documents_task_002_external_gates():
