@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
 import tomllib
 from pathlib import Path
@@ -65,6 +66,10 @@ def _install_step():
     ],
 )
 def test_action_install_command(mode, version, expected):
+    if shutil.which("bash") is None:
+        if os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"):
+            pytest.fail("Action install tests require Bash in CI")
+        pytest.skip("Executing the Action install script locally requires Bash")
     inputs = _load("action.yml")["inputs"]
     step = _install_step()
     env = {

@@ -153,7 +153,8 @@ target version in every tag, package pin and changelog heading before use.
    `## [Unreleased]` to a heading such as `## [0.3.0] - YYYY-MM-DD`, using the
    actual version and release date. Leave a fresh Unreleased heading above it.
    Merge the dated notes before tagging. A stable tag with missing, empty or
-   undated notes stops before publication.
+   undated notes stops before publication. The extraction step logs a single-line
+   preview of the first 200 characters and writes the full text to `release-notes.md`.
 2. Tag the final version. GitHub determines Latest from the stable versions
    and release dates (`make_latest: legacy`). Candidates always use
    `make_latest: false`.

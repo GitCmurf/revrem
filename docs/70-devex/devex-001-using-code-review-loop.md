@@ -1555,6 +1555,9 @@ requests; quota or billing exhaustion is reported explicitly as
 `provider_quota_exhausted` / `provider quota exhausted` in the PR comment,
 Actions annotation, and HTML report.
 
+The Action install tests execute Bash. Local runs without Bash skip only the
+shell cases. CI requires Bash and fails if it is missing.
+
 This repository includes a no-provider smoke workflow,
 `.github/workflows/revrem-action-smoke.yml`, for validating the composite
 Action surface on a GitHub-hosted runner before spending provider budget. It is

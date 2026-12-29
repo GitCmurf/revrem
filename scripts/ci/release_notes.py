@@ -32,3 +32,5 @@ if __name__ == "__main__":
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
     Path("release-notes.md").write_text(notes + "\n", encoding="utf-8")
+    # Keep changelog lines from becoming standalone workflow commands.
+    print("Release notes preview:", " ".join(notes[:200].splitlines()))

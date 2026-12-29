@@ -166,17 +166,21 @@ def test_release_notes_require_dated_stable_entry_but_allow_rc(tmp_path):
         assert "CHANGELOG.md" in result.stderr
         assert not output.exists()
 
-    assert extract("v1.2.3-rc1").returncode == 0
+    candidate = extract("v1.2.3-rc1")
+    assert candidate.returncode == 0
+    assert candidate.stdout == "Release notes preview: Release v1.2.3-rc1.\n"
     assert output.read_text(encoding="utf-8") == "Release v1.2.3-rc1.\n"
     log.write_text("## [1.2.3rc1]\n\n## [1.2.2]\nEarlier.\n", encoding="utf-8")
     assert extract("v1.2.3-rc1").returncode == 0
     assert output.read_text(encoding="utf-8") == "Release v1.2.3-rc1.\n"
-    entry = "## [1.2.3] - 2026-01-01\n\nRelease changes."
+    entry = "## [1.2.3] - 2026-01-01\n\nRelease changes.\n" + "x" * 220
     log.write_text(
         f"## [Unreleased]\n\nLater.\n\n{entry}\n\n## [1.2.3rc1]\n\nCandidate.\n",
         encoding="utf-8",
     )
-    assert extract("v1.2.3").returncode == 0
+    stable = extract("v1.2.3")
+    assert stable.returncode == 0
+    assert stable.stdout == "Release notes preview: " + entry[:200].replace("\n", " ") + "\n"
     assert output.read_text(encoding="utf-8") == entry + "\n"
     assert extract("v1.2.3-rc1").returncode == 0
     assert output.read_text(encoding="utf-8") == "## [1.2.3rc1]\n\nCandidate.\n"
