@@ -467,6 +467,9 @@ def test_action_smoke_workflow_parses_and_uses_fake_harness():
     revrem_step = next(s for s in steps if s.get("name") == "Run revrem action smoke")
     assert revrem_step["uses"] == "./"
     assert revrem_step["env"]["REVREM_ALLOW_FAKE_HARNESS"] == "1"
+    assert revrem_step["env"]["REVREM_FAKE_HARNESS_FIXTURE_DIR"] == (
+        "${{ github.workspace }}/tests/fixtures/harnesses"
+    )
     assert "install-mode" not in revrem_step["with"]
     assert "revrem-version" not in revrem_step["with"]
     assert revrem_step["with"]["profile"] == "action-smoke"

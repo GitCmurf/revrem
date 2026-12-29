@@ -1561,7 +1561,9 @@ Action surface on a GitHub-hosted runner before spending provider budget. It is
 triggered on PR updates and also supports `workflow_dispatch` once the workflow
 is registered on the default branch. It installs a temporary `action-smoke`
 profile under `$HOME/.config/revrem/profiles.toml`, enables the gated fake
-harness with `REVREM_ALLOW_FAKE_HARNESS=1`, runs `uses: ./` with
+harness with `REVREM_ALLOW_FAKE_HARNESS=1`, points
+`REVREM_FAKE_HARNESS_FIXTURE_DIR` at the checkout's test fixtures (excluded
+from the installed wheel), runs `uses: ./` with
 the default source install, and asserts the generated `summary.json`, HTML report,
 and JSON report. It does not start `openai/codex-action`, read `CODEX_API_KEY`,
 post a PR comment, upload raw artifacts, or invoke a model provider.

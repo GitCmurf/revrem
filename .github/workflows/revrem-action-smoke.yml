@@ -82,6 +82,7 @@ jobs:
             python -c "print('revrem action smoke check')"
         env:
           REVREM_ALLOW_FAKE_HARNESS: "1"
+          REVREM_FAKE_HARNESS_FIXTURE_DIR: ${{ github.workspace }}/tests/fixtures/harnesses
 
       - name: Assert smoke artifacts
         shell: bash
