@@ -168,6 +168,9 @@ def test_release_notes_require_dated_stable_entry_but_allow_rc(tmp_path):
 
     assert extract("v1.2.3-rc1").returncode == 0
     assert output.read_text(encoding="utf-8") == "Release v1.2.3-rc1.\n"
+    log.write_text("## [1.2.3rc1]\n\n## [1.2.2]\nEarlier.\n", encoding="utf-8")
+    assert extract("v1.2.3-rc1").returncode == 0
+    assert output.read_text(encoding="utf-8") == "Release v1.2.3-rc1.\n"
     entry = "## [1.2.3] - 2026-01-01\n\nRelease changes."
     log.write_text(
         f"## [Unreleased]\n\nLater.\n\n{entry}\n\n## [1.2.3rc1]\n\nCandidate.\n",

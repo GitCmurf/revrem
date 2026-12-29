@@ -11,11 +11,11 @@ def release_notes(tag: str, changelog: str) -> str:
     match = re.search(
         rf"^## \[{re.escape(version)}\].*?(?=^## \[|\Z)", changelog, re.M | re.S
     )
-    if "rc" in version:
-        return match.group().strip() if match else f"Release {tag}."
-
     notes = match.group().strip() if match else ""
     heading, _, body = notes.partition("\n")
+    if "rc" in version:
+        return notes if body.strip() else f"Release {tag}."
+
     dated = re.fullmatch(rf"## \[{re.escape(version)}\] - " r"(\d{4}-\d{2}-\d{2})", heading)
     if not dated or not body.strip():
         raise SystemExit(f"CHANGELOG.md needs dated, nonempty release notes for {tag}")

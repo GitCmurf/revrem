@@ -8,6 +8,7 @@ and runs revrem headless with a JSON summary to stdout.
 
 from __future__ import annotations
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -54,10 +55,28 @@ def test_action_install_modes_are_pypi_and_local():
     assert "local" in desc and "pypi" in desc
 
 
-def test_action_default_version_matches_package():
+def _valid_action_pin(version: str, pin: str) -> bool:
+    if not re.fullmatch(r"\d+\.\d+\.\d+", pin):
+        return False
+    candidate = re.fullmatch(r"(\d+\.\d+\.\d+)rc\d+", version)
+    if candidate:
+        # Candidate wheels go to TestPyPI only. Keep the earlier public pin.
+        return tuple(map(int, pin.split("."))) < tuple(map(int, candidate[1].split(".")))
+    return pin == version
+
+
+def test_action_default_version_tracks_stable_pypi_releases():
     with (ROOT / "pyproject.toml").open("rb") as metadata:
         version = tomllib.load(metadata)["project"]["version"]
-    assert _load("action.yml")["inputs"]["revrem-version"]["default"] == version
+    pin = _load("action.yml")["inputs"]["revrem-version"]["default"]
+    assert _valid_action_pin(version, pin)
+
+
+def test_candidate_keeps_previous_stable_action_pin():
+    assert _valid_action_pin("0.10.0rc1", "0.9.0")
+    assert not _valid_action_pin("0.10.0rc1", "0.10.0rc1")
+    assert not _valid_action_pin("0.10.0rc1", "0.10.0")
+    assert not _valid_action_pin("0.10.0", "0.9.0")
 
 
 def test_action_warns_that_github_ci_makes_paid_provider_calls():
