@@ -3,8 +3,8 @@ document_id: REVREM-DEVEX-001
 type: DEVEX
 title: Using code-review-loop
 status: Draft
-version: '1.83'
-last_updated: '2026-09-01'
+version: '1.84'
+last_updated: '2026-12-29'
 owner: GitCmurf
 docops_version: '2.0'
 area: devex
@@ -18,8 +18,8 @@ keywords:
 > **Document ID:** REVREM-DEVEX-001
 > **Owner:** GitCmurf
 > **Status:** Draft
-> **Version:** 1.83
-> **Last Updated:** 2026-09-01
+> **Version:** 1.84
+> **Last Updated:** 2026-12-29
 > **Type:** DEVEX
 > **Area:** devex
 > **Description:** Operator guide for the code-review-loop utility
@@ -1538,8 +1538,12 @@ the cancel path.
 
 The `revrem` GitHub Action (this repo's `action.yml`) runs a profile on a pull
 request, uploads a redacted HTML report, and posts a single updatable PR
-comment summarizing the result. It installs from PyPI by default or, for
-dogfooding, from the repo via `install-mode: local`.
+comment summarizing the result. The default `auto` mode installs the source
+from the Action's own directory at the selected revision, even before the
+package is published. Pin the Action to a reviewed commit for reproducibility.
+Passing `revrem-version` selects that PyPI version. Explicit `install-mode: pypi`
+uses the Action's PyPI pin unless overridden. For editable development use
+`install-mode: local`.
 
 Provider-backed GitHub CI makes paid model API calls. Do not enable the
 credentialed Action on a repo until the expected provider spend is acceptable
@@ -1551,14 +1555,19 @@ requests; quota or billing exhaustion is reported explicitly as
 `provider_quota_exhausted` / `provider quota exhausted` in the PR comment,
 Actions annotation, and HTML report.
 
+The Action install tests execute Bash. Local runs without Bash skip only the
+shell cases. CI requires Bash and fails if it is missing.
+
 This repository includes a no-provider smoke workflow,
 `.github/workflows/revrem-action-smoke.yml`, for validating the composite
 Action surface on a GitHub-hosted runner before spending provider budget. It is
 triggered on PR updates and also supports `workflow_dispatch` once the workflow
 is registered on the default branch. It installs a temporary `action-smoke`
 profile under `$HOME/.config/revrem/profiles.toml`, enables the gated fake
-harness with `REVREM_ALLOW_FAKE_HARNESS=1`, runs `uses: ./` with
-`install-mode: local`, and asserts the generated `summary.json`, HTML report,
+harness with `REVREM_ALLOW_FAKE_HARNESS=1`, points
+`REVREM_FAKE_HARNESS_FIXTURE_DIR` at the checkout's test fixtures (excluded
+from the installed wheel), runs `uses: ./` with
+the default source install, and asserts the generated `summary.json`, HTML report,
 and JSON report. It does not start `openai/codex-action`, read `CODEX_API_KEY`,
 post a PR comment, upload raw artifacts, or invoke a model provider.
 
@@ -2051,6 +2060,7 @@ Sigstore. Rollback, yanking, and hotfix steps live in
 
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.84 | 2026-12-29 | Codex | Documented the default Action source install and explicit PyPI selection |
 | 1.83 | 2026-09-01 | Codex | Documented repository-scoped profile editing, safety-preserving last-run replay, and durable inherited-map deletions |
 | 1.82 | 2026-09-01 | Codex | Clarified that Codex automatic approval and explicit sandbox flags are mutually exclusive |
 | 1.81 | 2026-09-01 | Codex | Documented current Codex automatic-approval mapping and text-only watched dogfood output |

@@ -1,8 +1,6 @@
 name: RevRem Action smoke
 
-# No-provider smoke for the composite action. This is intentionally manual-only:
-# it exercises action.yml on a GitHub-hosted runner without starting Codex or
-# making model-provider API calls.
+# Exercise the default source install on PRs and manual runs without provider calls.
 "on":
   pull_request:
     branches: [main]
@@ -71,7 +69,6 @@ jobs:
       - name: Run revrem action smoke
         uses: ./
         with:
-          install-mode: local
           profile: action-smoke
           base: HEAD~1
           max-iterations: "1"
@@ -85,6 +82,7 @@ jobs:
             python -c "print('revrem action smoke check')"
         env:
           REVREM_ALLOW_FAKE_HARNESS: "1"
+          REVREM_FAKE_HARNESS_FIXTURE_DIR: ${{ github.workspace }}/tests/fixtures/harnesses
 
       - name: Assert smoke artifacts
         shell: bash

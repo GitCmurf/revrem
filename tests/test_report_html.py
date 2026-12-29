@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from code_review_loop import events
+from code_review_loop import __version__, events
 from code_review_loop.cli.commands import report as report_command
 from code_review_loop.report_html import build_report_index, render_report
 from tests.support.run_fixtures import RUN_SCENARIOS, load_run
@@ -555,6 +555,7 @@ def test_diff_stats_unavailable_when_absent():
 
 
 _GOLDEN_DIR = Path(__file__).resolve().parent / "golden" / "report"
+_GOLDEN_RENDERER_VERSION = "0.5.0"
 _GOLDEN_SCENARIOS = (
     "clear",
     "findings_remediated",
@@ -577,6 +578,10 @@ def _assert_golden_html(scenario: str) -> None:
     summary, event_records = _load(scenario)
     triage = _load_triage(scenario)
     actual = render_report(summary, event_records, triage_findings=triage)
+    # Check the real renderer first, then normalise only its version for snapshots.
+    footer = f"<footer><p>RevRem <code>{__version__}</code>"
+    assert actual.count(footer) == 1
+    actual = actual.replace(footer, f"<footer><p>RevRem <code>{_GOLDEN_RENDERER_VERSION}</code>")
     golden_path = _GOLDEN_DIR / f"{scenario}.html"
     if os.environ.get("REVREM_UPDATE_SNAPSHOTS") == "1" or not golden_path.exists():
         golden_path.parent.mkdir(parents=True, exist_ok=True)
@@ -606,6 +611,13 @@ def _diff(expected: str, actual: str) -> str:
 @pytest.mark.parametrize("scenario", _GOLDEN_SCENARIOS)
 def test_report_matches_golden_html(scenario: str):
     _assert_golden_html(scenario)
+
+
+def test_report_footer_uses_current_renderer_version():
+    summary, event_records = _load("clear")
+    rendered = render_report(summary, event_records)
+    assert f"<p>RevRem <code>{__version__}</code>" in rendered
+
 
 
 @pytest.mark.parametrize("scenario", _GOLDEN_SCENARIOS)

@@ -50,11 +50,11 @@ inputs:
     description: Fail the job when RevRem exits 2 (findings remain).
     default: "false"
   install-mode:
-    description: How to install revrem — "pypi" (published) or "local" (this repo, for dogfooding).
-    default: "pypi"
+    description: Auto installs the Action source unless revrem-version is set. Use pypi for the published package or local for editable development.
+    default: "auto"
   revrem-version:
-    description: "revrem version to install from PyPI (install-mode: pypi only)."
-    default: "0.5.0"
+    description: Explicit PyPI version for auto or pypi mode. Ignored in local mode.
+    default: ""
   github-token:
     description: >-
       GitHub token for posting the PR comment. Leave unset to use the automatic
@@ -77,14 +77,19 @@ runs:
       env:
         INSTALL_MODE: ${{ inputs.install-mode }}
         REVREM_VERSION: ${{ inputs.revrem-version }}
+        DEFAULT_PYPI_VERSION: "0.6.0"
         ACTION_PATH: ${{ github.action_path }}
       run: |
         set -euo pipefail
-        if [[ "$INSTALL_MODE" == "local" ]]; then
-          pip install -e "$ACTION_PATH"
-        else
-          pip install "revrem==$REVREM_VERSION"
+        if [[ "$INSTALL_MODE" == "auto" && -n "$REVREM_VERSION" ]]; then
+          INSTALL_MODE=pypi
         fi
+        case "$INSTALL_MODE" in
+          auto) pip install "$ACTION_PATH" ;;
+          local) pip install -e "$ACTION_PATH" ;;
+          pypi) pip install "revrem==${REVREM_VERSION:-$DEFAULT_PYPI_VERSION}" ;;
+          *) echo "Unsupported install-mode. Choose auto, local or pypi." >&2; exit 1 ;;
+        esac
         revrem --version
 
     - name: Verify base ref exists

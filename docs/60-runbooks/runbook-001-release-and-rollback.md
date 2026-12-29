@@ -3,8 +3,8 @@ document_id: REVREM-RUNBOOK-001
 type: RUNBOOK
 title: Release And Rollback
 status: Approved
-version: '0.2'
-last_updated: '2026-05-15'
+version: '0.4'
+last_updated: '2026-12-29'
 owner: GitCmurf
 docops_version: '2.0'
 area: release
@@ -42,7 +42,8 @@ access.
 
 3. Confirm `pyproject.toml` and `src/code_review_loop/__init__.py` have the
    same version.
-4. Confirm `CHANGELOG.md` has a release note for the target version.
+4. Keep pending changes under `## [Unreleased]` through candidate testing.
+   A candidate without its own notes uses a short release label.
 5. Confirm the project page and README render cleanly on GitHub.
 
 ## One-Time Trusted Publishing Setup
@@ -51,9 +52,14 @@ Create Trusted Publisher entries in both PyPI and TestPyPI:
 
 - owner: `GitCmurf`
 - repository: `revrem`
-- workflow name: `Release`
+- workflow filename: `release.yml` (not the display name `Release`)
 - environment: `release`
 - package name: `revrem`
+
+Use the project's Publishing settings, or create a pending publisher from
+the account's Publishing page if the project does not exist yet. PyPI and
+TestPyPI need separate entries. See the
+[PyPI publisher setup guide](https://docs.pypi.org/trusted-publishers/adding-a-publisher/).
 
 Do not add a long-lived PyPI token for the normal path. If an emergency token is
 used, record why it was needed, where it was stored, who can access it, and when
@@ -69,8 +75,10 @@ Expected artifacts:
 - wheel;
 - `SHA256SUMS`;
 - CycloneDX SBOM;
-- Sigstore signature/certificate outputs;
 - GitHub build-provenance attestation.
+
+Dry-run mode skips Sigstore signing. Verify the signature bundles from the
+RC and final tag workflows instead.
 
 Inspect the workflow log for:
 
@@ -90,10 +98,11 @@ an unpushed local branch:
 3. Run the `Release` workflow with `dry_run=true` and archive the workflow URL
    in the release issue or PR closeout note.
 4. Confirm the dry-run artifact contains the sdist, wheel, `SHA256SUMS`,
-   CycloneDX SBOM, Sigstore outputs, and GitHub build-provenance attestation.
+   CycloneDX SBOM, and GitHub build-provenance attestation.
 5. Confirm no PyPI/TestPyPI publish step ran during dry-run mode.
 6. Confirm PyPI and TestPyPI Trusted Publisher entries target owner
-   `GitCmurf`, repository `revrem`, workflow `Release`, and package `revrem`.
+   `GitCmurf`, repository `revrem`, workflow filename `release.yml`, environment
+   `release`, and package `revrem`.
 7. Publish an RC tag to TestPyPI, install it in a clean environment, and run
    `revrem --version`, `revrem --help`, and
    `revrem doctor --format json --base main --codex-bin git` in a throwaway
@@ -106,8 +115,13 @@ an unpushed local branch:
 
 ## TestPyPI Release Candidate
 
+The examples below use `0.3.0` as a placeholder throughout. Substitute the
+target version in every tag, package pin and changelog heading before use.
+
 1. Set `__version__` and `pyproject.toml` to the PEP 440 RC version
-   (`0.3.0rc1` in this example), then tag the human-readable equivalent:
+   (`0.3.0rc1` in this example). Keep the Action's `DEFAULT_PYPI_VERSION`
+   pinned to the previous stable PyPI release during RC testing. Commit the
+   candidate metadata and tag the human-readable equivalent:
 
    ```bash
    git tag v0.3.0-rc1
@@ -131,8 +145,19 @@ an unpushed local branch:
 
 ## Final PyPI Release
 
-1. Confirm the RC checks are acceptable.
-2. Tag the final version:
+1. Confirm the RC checks are acceptable. Set the package, source and Action
+   `DEFAULT_PYPI_VERSION` to the final version and refresh the lockfile.
+   The default Action installs its own source. Until PyPI publication,
+   consumers requesting PyPI should pass a published `revrem-version`.
+   Move the changes being released from
+   `## [Unreleased]` to a heading such as `## [0.3.0] - YYYY-MM-DD`, using the
+   actual version and release date. Leave a fresh Unreleased heading above it.
+   Merge the dated notes before tagging. A stable tag with missing, empty or
+   undated notes stops before publication. The extraction step logs a single-line
+   preview of the first 200 characters and writes the full text to `release-notes.md`.
+2. Tag the final version. GitHub determines Latest from the stable versions
+   and release dates (`make_latest: legacy`). Candidates always use
+   `make_latest: false`.
 
    ```bash
    git tag v0.3.0
@@ -141,6 +166,17 @@ an unpushed local branch:
 
 3. Wait for the `Release` workflow to complete.
 4. Confirm the package appears on PyPI.
+   If PyPI accepted the files but GitHub publication failed, a full rerun
+   can stop at the duplicate upload. Verify the original tag and published
+   file hashes against the signed artifacts from that run. Stop if the
+   hashes differ or evidence is missing. To recover the GitHub release:
+
+   - Use the original tag, tagged notes and verified `release-artifacts`.
+     Preserve every `*.sigstore.json` bundle and attach an identical
+     `*.sigstore` copy alongside it, as the workflow does during staging.
+   - For a historical stable tag, explicitly set `make_latest` to `false`
+     before publishing. For the newest stable version, use `legacy`.
+     Verify the Latest link still targets the newest stable version.
 5. Confirm the GitHub Release contains the artifacts, `SHA256SUMS`, SBOM, and
    signing/provenance outputs.
 6. Install from PyPI in a clean environment:
@@ -218,5 +254,7 @@ Record the reason in `CHANGELOG.md` and in the GitHub Release body.
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
+| 0.4 | 2026-12-29 | Codex | Documented candidate pins, dated stable notes, Latest selection and partial publication recovery |
+| 0.3 | 2026-10-09 | Codex | Corrected publisher workflow filename and dry-run signing expectations |
 | 0.2 | 2026-05-13 | Codex | Added explicit TASK-002 external gate checklist |
 | 0.1 | 2026-05-13 | GitCmurf | Initial release and rollback runbook |

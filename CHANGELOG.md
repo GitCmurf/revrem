@@ -17,6 +17,14 @@ This project follows Semantic Versioning once public releases begin.
 
 ### Fixed
 
+- The GitHub Action installs its own source by default so it works before
+  publication. Set `revrem-version` to request a published PyPI version.
+- Release candidates stay off the GitHub Latest link. Stable releases use
+  GitHub's version and release date ordering, including when rerunning an older tag.
+- Stable publication now requires a dated changelog entry with release notes.
+- The import check covers the terminal adapter through the adapters package
+  and no longer looks for the removed top-level terminal module.
+
 - Update the pinned setuptools build backend to 84.0.0, incorporating dependency
   PR #51 alongside the newer dependency versions already included in this branch.
 

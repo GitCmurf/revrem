@@ -8,6 +8,11 @@ and runs revrem headless with a JSON summary to stdout.
 
 from __future__ import annotations
 
+import os
+import re
+import shutil
+import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -46,11 +51,66 @@ def test_action_declares_required_inputs():
         assert required in inputs, f"missing input {required}"
 
 
-def test_action_install_modes_are_pypi_and_local():
-    install = _load("action.yml")["inputs"]["install-mode"]
-    assert "pypi" in install["default"]
-    desc = install["description"].lower()
-    assert "local" in desc and "pypi" in desc
+def _install_step():
+    return next(s for s in _load("action.yml")["runs"]["steps"] if s["name"] == "Install revrem")
+
+
+@pytest.mark.parametrize(
+    ("mode", "version", "expected"),
+    [
+        (None, None, ["install", "/action path"]),
+        (None, "0.5.0", ["install", "revrem==0.5.0"]),
+        ("pypi", "0.5.0", ["install", "revrem==0.5.0"]),
+        ("pypi", None, None),
+        ("local", None, ["install", "-e", "/action path"]),
+    ],
+)
+def test_action_install_command(mode, version, expected):
+    if shutil.which("bash") is None:
+        if os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"):
+            pytest.fail("Action install tests require Bash in CI")
+        pytest.skip("Executing the Action install script locally requires Bash")
+    inputs = _load("action.yml")["inputs"]
+    step = _install_step()
+    env = {
+        **os.environ,
+        "ACTION_PATH": "/action path",
+        "INSTALL_MODE": mode or inputs["install-mode"]["default"],
+        "REVREM_VERSION": version or inputs["revrem-version"]["default"],
+        "DEFAULT_PYPI_VERSION": step["env"]["DEFAULT_PYPI_VERSION"],
+    }
+    # Inspect the real shell arguments without network or provider calls.
+    stubs = 'pip() { printf "%s\\n" "$@"; }\nrevrem() { :; }\n'
+    result = subprocess.run(
+        ["bash", "-c", stubs + step["run"]], env=env, capture_output=True, text=True, check=True
+    )
+    if expected is None:
+        expected = ["install", f"revrem=={env['DEFAULT_PYPI_VERSION']}"]
+    assert result.stdout.splitlines() == expected
+
+
+def _valid_action_pin(version: str, pin: str) -> bool:
+    if not re.fullmatch(r"\d+\.\d+\.\d+", pin):
+        return False
+    candidate = re.fullmatch(r"(\d+\.\d+\.\d+)rc\d+", version)
+    if candidate:
+        # Candidate wheels go to TestPyPI only. Keep the earlier public pin.
+        return tuple(map(int, pin.split("."))) < tuple(map(int, candidate[1].split(".")))
+    return pin == version
+
+
+def test_action_default_version_tracks_stable_pypi_releases():
+    with (ROOT / "pyproject.toml").open("rb") as metadata:
+        version = tomllib.load(metadata)["project"]["version"]
+    pin = _install_step()["env"]["DEFAULT_PYPI_VERSION"]
+    assert _valid_action_pin(version, pin)
+
+
+def test_candidate_keeps_previous_stable_action_pin():
+    assert _valid_action_pin("0.10.0rc1", "0.9.0")
+    assert not _valid_action_pin("0.10.0rc1", "0.10.0rc1")
+    assert not _valid_action_pin("0.10.0rc1", "0.10.0")
+    assert not _valid_action_pin("0.10.0", "0.9.0")
 
 
 def test_action_warns_that_github_ci_makes_paid_provider_calls():
@@ -412,7 +472,11 @@ def test_action_smoke_workflow_parses_and_uses_fake_harness():
     revrem_step = next(s for s in steps if s.get("name") == "Run revrem action smoke")
     assert revrem_step["uses"] == "./"
     assert revrem_step["env"]["REVREM_ALLOW_FAKE_HARNESS"] == "1"
-    assert revrem_step["with"]["install-mode"] == "local"
+    assert revrem_step["env"]["REVREM_FAKE_HARNESS_FIXTURE_DIR"] == (
+        "${{ github.workspace }}/tests/fixtures/harnesses"
+    )
+    assert "install-mode" not in revrem_step["with"]
+    assert "revrem-version" not in revrem_step["with"]
     assert revrem_step["with"]["profile"] == "action-smoke"
     assert revrem_step["with"]["base"] == "HEAD~1"
     assert revrem_step["with"]["routing"] == "false"

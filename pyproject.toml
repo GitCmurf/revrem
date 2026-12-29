@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "revrem"
-version = "0.5.0"
+version = "0.6.0"
 description = "Bounded AI review, remediation, and re-review automation for local repositories."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -137,7 +137,6 @@ forbidden_modules = [
   "code_review_loop.cli",
   "code_review_loop.runner",
   "code_review_loop.profiles",
-  "code_review_loop.terminal",
   "code_review_loop.tui",
   "argparse",
 ]
