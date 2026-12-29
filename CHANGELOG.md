@@ -17,8 +17,8 @@ This project follows Semantic Versioning once public releases begin.
 
 ### Fixed
 
-- The GitHub Action now installs revrem 0.6.0 from PyPI by default. Set
-  `revrem-version` to request a different version.
+- The GitHub Action installs its own source by default so it works before
+  publication. Set `revrem-version` to request a published PyPI version.
 - Release candidates stay off the GitHub Latest link. Stable releases use
   GitHub's version and release date ordering, including when rerunning an older tag.
 - Stable publication now requires a dated changelog entry with release notes.

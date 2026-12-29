@@ -119,7 +119,7 @@ The examples below use `0.3.0` as a placeholder throughout. Substitute the
 target version in every tag, package pin and changelog heading before use.
 
 1. Set `__version__` and `pyproject.toml` to the PEP 440 RC version
-   (`0.3.0rc1` in this example). Keep the Action's `revrem-version` default
+   (`0.3.0rc1` in this example). Keep the Action's `DEFAULT_PYPI_VERSION`
    pinned to the previous stable PyPI release during RC testing. Commit the
    candidate metadata and tag the human-readable equivalent:
 
@@ -146,9 +146,9 @@ target version in every tag, package pin and changelog heading before use.
 ## Final PyPI Release
 
 1. Confirm the RC checks are acceptable. Set the package, source and Action
-   default to the final version and refresh the lockfile. Until the final
-   wheel is on PyPI, keep consumers on the previous published Action tag or
-   pass the previous published `revrem-version` explicitly.
+   `DEFAULT_PYPI_VERSION` to the final version and refresh the lockfile.
+   The default Action installs its own source. Until PyPI publication,
+   consumers requesting PyPI should pass a published `revrem-version`.
    Move the changes being released from
    `## [Unreleased]` to a heading such as `## [0.3.0] - YYYY-MM-DD`, using the
    actual version and release date. Leave a fresh Unreleased heading above it.
