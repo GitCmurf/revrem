@@ -155,8 +155,8 @@ target version in every tag, package pin and changelog heading before use.
    Merge the dated notes before tagging. A stable tag with missing, empty or
    undated notes stops before publication.
 2. Tag the final version. GitHub determines Latest from the stable versions
-   and release dates (`make_latest: legacy`). Check the Latest link after a
-   rerun of an older tag. Candidates always use `make_latest: false`.
+   and release dates (`make_latest: legacy`). Candidates always use
+   `make_latest: false`.
 
    ```bash
    git tag v0.3.0
@@ -165,6 +165,11 @@ target version in every tag, package pin and changelog heading before use.
 
 3. Wait for the `Release` workflow to complete.
 4. Confirm the package appears on PyPI.
+   If PyPI accepted the files but GitHub publication failed, a full rerun
+   can stop at the duplicate upload. Verify the original tag and published
+   file hashes against the signed artifacts from that run. Recover the
+   GitHub release from those verified artifacts and the tagged notes, then
+   check the Latest link. Stop if the hashes differ or evidence is missing.
 5. Confirm the GitHub Release contains the artifacts, `SHA256SUMS`, SBOM, and
    signing/provenance outputs.
 6. Install from PyPI in a clean environment:
@@ -242,6 +247,7 @@ Record the reason in `CHANGELOG.md` and in the GitHub Release body.
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
+| 0.4 | 2026-12-29 | Codex | Documented candidate pins, dated stable notes, Latest selection and partial publication recovery |
 | 0.3 | 2026-10-09 | Codex | Corrected publisher workflow filename and dry-run signing expectations |
 | 0.2 | 2026-05-13 | Codex | Added explicit TASK-002 external gate checklist |
 | 0.1 | 2026-05-13 | GitCmurf | Initial release and rollback runbook |

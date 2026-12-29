@@ -61,6 +61,8 @@ There is no silent third option.
 - **Contract:** human, report footer and test fixtures.
 - **What changed:** six historical report goldens use a fixed renderer version
   in their tests. A separate assertion checks the actual current-version footer.
+- **Why:** fixing the fixture version keeps package bumps from obscuring
+  changes to the report layout while the footer test still detects stale output.
 - **Evidence:** the 0.6.0rc1 bump changed only the six version footers; the report
   suite passes with presentation fixtures and runtime version checked separately.
 - **Before / After:** the rendered HTML footer changes from `RevRem 0.5.0`

@@ -196,6 +196,9 @@ def test_release_runbook_documents_rollback_and_provenance():
         assert "yank" in text.lower()
         assert "hotfix" in text.lower()
 
+    version = re.search(r"^version: '([^']+)'$", runbook, re.MULTILINE)
+    assert version and f"| {version[1]} |" in runbook.split("## Version History")[-1]
+
 
 def test_release_runbook_documents_task_002_external_gates():
     runbook = (ROOT / "docs/60-runbooks/runbook-001-release-and-rollback.md").read_text(
