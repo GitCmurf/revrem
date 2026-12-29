@@ -19,6 +19,8 @@ This project follows Semantic Versioning once public releases begin.
 
 ### Fixed
 
+- The GitHub Action now installs revrem 0.6.0 from PyPI by default. Set
+  `revrem-version` to request a different version.
 - Release candidates are marked as prereleases on GitHub and do not replace
   the latest stable release.
 

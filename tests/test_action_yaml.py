@@ -8,6 +8,7 @@ and runs revrem headless with a JSON summary to stdout.
 
 from __future__ import annotations
 
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -51,6 +52,12 @@ def test_action_install_modes_are_pypi_and_local():
     assert "pypi" in install["default"]
     desc = install["description"].lower()
     assert "local" in desc and "pypi" in desc
+
+
+def test_action_default_version_matches_package():
+    with (ROOT / "pyproject.toml").open("rb") as metadata:
+        version = tomllib.load(metadata)["project"]["version"]
+    assert _load("action.yml")["inputs"]["revrem-version"]["default"] == version
 
 
 def test_action_warns_that_github_ci_makes_paid_provider_calls():

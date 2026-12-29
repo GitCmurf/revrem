@@ -54,7 +54,7 @@ inputs:
     default: "pypi"
   revrem-version:
     description: "revrem version to install from PyPI (install-mode: pypi only)."
-    default: "0.5.0"
+    default: "0.6.0"
   github-token:
     description: >-
       GitHub token for posting the PR comment. Leave unset to use the automatic
